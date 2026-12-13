@@ -1,69 +1,118 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#183c33">
-  <meta name="description" content="浏览厦门外国语学校海沧校区三维模型。">
-  <title>厦门外国语学校 · 海沧校区</title>
-  <link rel="icon" href="images/tour/thumbs/overview.jpg">
-  <link rel="stylesheet" href="./style.css?v=unified-20261120">
-  <script type="module" src="./app.js?v=forecourt-20261120"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>厦外海沧 · 校园漫游</title>
+<meta name="description" content="从厦门外国语学校海沧校区的教学广场出发，走进南翼教室，转动全校三维模型，比较六个建模版本。非官方数字重建。">
+<meta name="theme-color" content="#172722">
+<meta property="og:title" content="厦外海沧 · 校园漫游">
+<meta property="og:description" content="晴日的球场，暮色里的星灯。走进三维重建的厦门外国语学校海沧校区。">
+<meta property="og:image" content="https://yangnorman.github.io/xmfls-model-viewer/coast/share.jpg">
+<link rel="icon" href="./coast/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./coast/screen.css">
+<script type="module" src="./coast/atlas.js"></script>
 </head>
-<body>
-  <header class="bar">
-    <a class="brand" href="#overview"><i class="mark" aria-hidden="true"></i><span>厦门外国语学校</span><small>海沧校区</small></a>
-    <div class="utilities">
-      <button id="gallery-button" type="button"><i class="photo-icon" aria-hidden="true"></i>效果图</button>
-      <button id="settings-button" type="button" aria-label="设置与说明" title="设置与说明"><span aria-hidden="true">•••</span></button>
+<body data-mode="p">
+<main id="app" aria-label="海沧校区">
+  <div id="frame">
+    <picture id="poster"><source media="(max-aspect-ratio: 1/1)" srcset="./coast/portrait.webp"><img alt="广场、校训墙和行政楼穹顶的三维渲染" src="./coast/opening.webp" fetchpriority="high"></picture>
+    <canvas id="sphere" tabindex="0" aria-label="全景画面，拖动或使用方向键环视，按加减号缩放"></canvas>
+    <div id="space" tabindex="0" hidden aria-label="三维画面，拖动旋转，双指或右键平移"></div>
+    <div class="shade"></div>
+    <div id="pins" aria-label="画面中的地点"></div>
+    <div id="waiting" hidden role="status"><span id="wait-message"></span><button id="retry" hidden>重新加载</button></div>
+  </div>
+
+  <header>
+    <a href="#p/court" class="brand" aria-label="厦门外国语学校海沧校区，返回教学广场">
+      <img alt="" src="./coast/mark.svg"><span>厦门外国语学校</span><small>海沧校区</small>
+    </a>
+    <nav id="mode" aria-label="浏览方式">
+      <a href="#p/court" data-tab="p" aria-current="page">全景漫游</a>
+      <a href="#m/overview" data-tab="m">三维模型</a>
+      <a href="#compare/eastcourt/origin/city" data-tab="compare">版本对照</a>
+    </nav>
+    <div class="menu-tools">
+      <button id="index" data-icon="grid" aria-label="地点目录" aria-haspopup="dialog" title="地点目录"></button>
+      <button id="about" data-icon="info" aria-label="操作与说明" aria-haspopup="dialog" title="操作与说明"></button>
+      <button id="expand" data-icon="expand" aria-label="全屏" title="全屏"></button>
     </div>
   </header>
-  <main class="workspace">
-    <aside class="rail" aria-label="地点导航">
-      <h1>校园导览</h1>
-      <button id="place-picker" aria-expanded="false" aria-controls="destinations">校园全景 <span aria-hidden="true">⌄</span></button>
-      <nav id="destinations" aria-label="选择地点"></nav>
-      <a class="plan-link" href="#plan" aria-label="查看总平面"><span class="plan-preview"></span><b>总平面</b><span aria-hidden="true">↗</span></a>
-    </aside>
-    <section id="stage" aria-label="校园三维模型">
-      <img id="poster" src="images/haicang-20261120/overview.jpg" alt="海沧校区全景渲染">
-      <div id="viewport"></div>
-      <div class="status-box" id="status-box"><span id="status" role="status">正在打开校园…</span><button id="retry" hidden>重试</button></div>
-      <div class="view-controls" id="room-views" hidden>
-        <label id="set-label" for="film-set" hidden>陈设</label>
-        <select id="film-set" hidden></select>
-        <label for="room-view">视角</label>
-        <select id="room-view"></select>
+
+  <section id="exhibit" hidden aria-label="同机位版本对照">
+    <div class="compare-top">
+      <h1 id="subject"></h1>
+      <span class="compare-stamp">同机位对照</span>
+      <a class="save" href="./coast/history/XMFLS-six-editions.jpg" download="厦外海沧校区-六版对照.jpg" data-icon="download">下载总图</a>
+    </div>
+    <div id="compare-place">
+      <div id="pair">
+        <img id="later" alt="" draggable="false">
+        <img id="earlier" alt="" draggable="false">
+        <i id="divider" aria-hidden="true"><b data-icon="split"></b></i>
+        <input aria-label="拖动分界线，对照两次建模" type="range" min="0" max="100" value="44" step=".1" id="ratio">
       </div>
-      <div class="stage-bottom">
-        <span class="hint" id="hint">拖动旋转 · 滚轮缩放</span>
-        <div class="dock" aria-label="视角操作">
-          <button id="zoom-out" aria-label="缩小" title="缩小" data-live>−</button>
-          <button id="zoom-in" aria-label="放大" title="放大" data-live>＋</button>
-          <button id="pan-button" aria-label="平移视角" aria-controls="pan-pad" aria-expanded="false" title="平移视角" data-live>✥</button>
-          <button id="reset" aria-label="复位到当前地点" title="复位到当前地点" data-live>↺</button>
-          <button id="fullscreen" aria-label="全屏" title="全屏"><i class="expand-icon" aria-hidden="true"></i></button>
-        </div>
+    </div>
+    <div id="choose-editions">
+      <label class="picker"><span id="before-date"></span><select id="before" aria-label="左侧模型版本"></select><i data-icon="down"></i></label>
+      <button id="swap" data-icon="exchange" aria-label="交换左右版本" title="交换左右版本"></button>
+      <label class="picker"><span id="after-date"></span><select id="after" aria-label="右侧模型版本"></select><i data-icon="down"></i></label>
+    </div>
+    <nav id="landmarks" aria-label="选择对照机位"></nav>
+  </section>
+
+  <section id="foot" aria-label="当前位置">
+    <div class="caption">
+      <div class="nameplate">
+        <h1 id="title" aria-live="polite">教学广场</h1>
+        <span id="count" aria-hidden="true"></span>
+        <select id="angle" aria-label="切换细节机位" hidden></select>
       </div>
-      <div id="pan-pad" hidden aria-label="平移方向"><button data-pan="left" aria-label="向左平移">←</button><button data-pan="up" aria-label="向上平移">↑</button><button data-pan="down" aria-label="向下平移">↓</button><button data-pan="right" aria-label="向右平移">→</button></div>
-      <noscript><p class="static-note">启用 JavaScript 可转动校园模型。也可<a href="images/court-20261119.jpg">查看教学广场效果图</a>。</p></noscript>
-    </section>
-  </main>
-  <dialog id="gallery" aria-labelledby="gallery-title">
-    <div class="dialog-head"><h2 id="gallery-title">效果图</h2><button class="close" aria-label="关闭效果图">×</button></div>
-    <figure><div id="gallery-pair"><div class="ref-panel"><span>实拍</span><img id="reference-image" hidden alt="同机位实拍"></div><div class="model-panel"><span>模型渲染</span><img id="gallery-image" alt=""></div></div><figcaption><span id="image-title"></span><div class="gallery-controls"><button id="prev" aria-label="上一张">←</button><span id="image-count"></span><button id="next" aria-label="下一张">→</button></div></figcaption></figure>
-    <div class="slide-actions"><button id="open-shot">在三维中查看</button><button id="compare-shot" hidden>与实拍并排</button><a id="source-shot" target="_blank" rel="noopener" hidden>查看原片 ↗</a></div>
+      <div class="dock" aria-label="画面操作">
+        <button id="pose" data-icon="marker" aria-label="显示或隐藏跳转点" title="显示或隐藏跳转点" aria-pressed="true"></button>
+        <button id="pan" data-icon="pan" aria-label="平移" aria-pressed="false" title="平移" hidden></button>
+        <button id="minus" data-icon="minus" aria-label="缩小" title="缩小"></button>
+        <button id="plus" data-icon="plus" aria-label="放大" title="放大"></button>
+        <button id="home" data-icon="reset" aria-label="恢复视角" title="恢复视角"></button>
+        <button id="fold" data-icon="down" aria-label="收起地点列表" aria-expanded="true" title="收起地点列表"></button>
+      </div>
+    </div>
+    <div id="rail">
+      <button id="prev" data-icon="left" aria-label="上一处" title="上一处"></button>
+      <nav id="slides" aria-label="浏览地点"></nav>
+      <button id="next" data-icon="right" aria-label="下一处" title="下一处"></button>
+    </div>
+  </section>
+
+  <dialog id="library" aria-labelledby="lib-title">
+    <div class="dialog-head"><h2 id="lib-title">地点目录</h2><button data-close aria-label="关闭目录" data-icon="close"></button></div>
+    <div id="index-body"></div>
   </dialog>
-  <dialog id="settings" aria-labelledby="settings-title">
-    <div class="dialog-head"><h2 id="settings-title">设置与说明</h2><button class="close" aria-label="关闭设置">×</button></div>
-    <div class="settings-body">
-      <label>亮度 <input id="exposure" type="range" min="0.55" max="1.75" step="0.05" value="1"></label>
-      <label>地面阴影 <input id="shadows" type="checkbox"></label>
-      <label>自动旋转 <input id="rotation" type="checkbox"></label>
-      <div class="file-actions"><button id="capture" data-live>保存画面</button><a id="download" download href="models/haicang-20261120/campus.glb">下载校园模型</a></div>
-      <p>拖动旋转，滚轮或双指缩放。按住 Shift 拖动可平移，也可使用画面右下角的平移按钮。</p>
-      <details><summary>模型依据与署名</summary><p>影片教室依据厦外学生短片<a href="https://www.bilibili.com/video/BV1ux411H7nS/">《Another Day of Sun》</a>重建。校园细节另参考实拍、<a href="https://www.bilibili.com/video/BV17z42117Te/">《厦门外国语学校校歌》</a>与<a href="https://www.bilibili.com/video/BV1ks411j7Xb/">《Teacher Alex 老师的一天》</a>。房间尺寸、遮挡面与器材数量为估计。公开课室参考语文、英语公开课照片。</p><p>地图 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>（ODbL）。环境光与部分材质来自 <a href="https://polyhaven.com/">Poly Haven</a>（CC0）。使用 Google model-viewer 和 Draco。个人重建项目。</p></details>
+  <dialog id="notes" aria-labelledby="note-title">
+    <div class="dialog-head"><h2 id="note-title">厦外海沧校区</h2><button data-close aria-label="关闭说明" data-icon="close"></button></div>
+    <div class="notebook">
+      <p id="use"></p>
+      <div class="actions">
+        <button id="copy" data-icon="link">复制此处链接</button>
+        <button id="snapshot" data-icon="camera">保存画面</button>
+        <a id="download" data-icon="download" href="./coast/haicang.glb" download>下载模型</a>
+      </div>
+      <div id="light-controls">
+        <label>亮度<input type="range" min=".65" max="1.55" step=".05" value="1" id="light"></label>
+        <label>自动旋转<input type="checkbox" id="spin"></label>
+        <label id="shade-toggle">建筑投影<input type="checkbox" id="shadow" checked></label>
+      </div>
+      <p>这是个人制作的校园数字模型。全景由 Blender 渲染，三维版保留建筑结构，简化了材质和树木。南翼四楼是影片取景设定，教室陈设和部分建筑尺寸为估计。</p>
+      <details>
+        <summary>资料与署名</summary>
+        <p>参考校园实拍、厦外学生短片<a href="https://www.bilibili.com/video/BV1ux411H7nS/" target="_blank" rel="noopener">《老师都去开会了》</a>和<a href="https://www.bilibili.com/video/BV17z42117Te/" target="_blank" rel="noopener">校歌影像</a>。竹园和雕塑仅按局部建模。校名与标识归原权利人所有。</p>
+        <p>地图 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a>，<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>。部分天空与材质来自 <a href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven</a>。<a href="./coast/credits.txt" target="_blank">渲染组件与许可</a></p>
+      </details>
     </div>
   </dialog>
+  <div id="toast" hidden role="status"></div>
+  <noscript><a href="./coast/history/XMFLS-six-editions.jpg">查看六版同机位对比图</a></noscript>
+</main>
 </body>
 </html>
