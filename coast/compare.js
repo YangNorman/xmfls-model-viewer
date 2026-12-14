@@ -1,4 +1,4 @@
-import {comparisons,editions} from './catalog.js'
+import {comparisons,editions} from './catalog.js?v=1214'
 const $=id=>document.getElementById(id)
 let current
 const clean=(id,fallback)=>editions.find(v=>v.id===id)||editions.at(fallback)

@@ -1,23 +1,7 @@
 // Metres east, north, up. The model and the two shooting sets have separate registrations.
 export const campusURL = './coast/haicang.glb'
-export const views = [
- // ID, label, longitude, latitude, vertical angle, 3D counterpart, visible connections (station, longitude, latitude)
- ['court','教学广场',-54,2,52,'courtyard',[['pool',-25,-18],['dome',-35,17],['corridor',-109,-5],['gate',18,-6],['lane',-73,-11]]],
- ['gate','主校门',-123,10.5,58,'gate',[['court',-124,0],['dome',-91,28]]],
- ['dome','行政楼穹顶',138,-15,53,'tower',[['court',131,-31],['gate',113,-24],['west',-116,6],['class',-162,-18]]],
- ['pool','双环水池',-124,5,60,'pool',[['court',162,9],['gate',47,1],['dome',-51,32],['corridor',-143,6],['class',-94,9]]],
- ['class','日光教室',86,-2,64,'classroom',[['desk',85,-6],['lane',-6,1]]],
- ['desk','讲台回望',-95,-4,62,'classroom',[['class',-95,-7],['lane',-30,0]]],
- ['lane','林荫道',174,-1,63,'avenue',[['baskets',-159,-3],['court',75,5],['class',14,2]]],
- ['baskets','篮球场',-47,3,64,'baskets',[['arch',-118,7],['lane',80,1],['class',106,9]]],
- ['field','田径场',79.2,3,46,'sports',[['arch',79,-3],['gold',179,4],['west',-47,29]]],
- ['arch','主席台',84,7,58,'stand',[['field',-101,-4],['baskets',70,-1],['dome',68,12],['gold',-171,4]]],
- ['gold','体育馆',30.4,16.7,59,'gym',[['field',-10,1],['air',66,11]]],
- ['west','校园上空',94,-20,56,'overview',[['field',121,-55],['dome',74,-9],['baskets',85,-33],['gold',162,-20],['air',123,-13]]],
- ['air','四翼庭院',57,-38,61,'gardens',[['field',-58,-55],['dome',49,-24],['class',52,-49],['gold',-154,-44],['arch',-20,-60]]],
- ['corridor','南翼晚廊',-3,4,57,'corridor',[['star',-154,-5],['dome',0,16],['court',-14,-9]]],
- ['star','星灯教室',188,-28,64,'stars',[['corridor',3,-3]]]
-].map(([id,name,yaw,pitch,fov,model,links])=>({id,name,yaw,pitch,fov,model,links}))
+import {views} from './stations.js?v=1214'
+export {views}
 export const panoById = Object.fromEntries(views.map(x=>[x.id,x]))
 export const comparisons = [
  ['eastcourt','教学广场','court'],['inside','主校门','gate'],['motto','校训墙','pool'],['oval','操场主席台','arch'],['gymwide','体育馆','gold'],['overview','校园鸟瞰','west']

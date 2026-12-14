@@ -1,7 +1,8 @@
-import {views,panoById,atlas,campusURL,xyz} from './catalog.js'
+import {views,panoById,atlas,campusURL,xyz,basis,initial} from './catalog.js?v=1214'
+import {resourceBytes} from './resources.js?v=1214'
 import {draw} from './icons.js'
-import {createTour} from './sphere.js'
-import {compare,slide,resizePair} from './compare.js'
+import {createTour} from './sphere.js?v=1214'
+import {compare,slide,resizePair} from './compare.js?v=1214'
 import {viewOptions} from '../places.js'
 const $=id=>document.getElementById(id)
 const $all=sel=>Array.from(document.querySelectorAll(sel))
@@ -40,6 +41,65 @@ for(const model of atlas){
  })]
 }
 const models=Object.fromEntries(allModels.map(m=>[m.id,m]))
+// Keep the observer on the same side of the building when crossing modes.
+// The film set camera origins were registered to the teaching wing during export.
+for(const t of views){
+ const m=models[t.model]
+ if(!m||['court','gate','star','class','corridor'].includes(t.id))continue
+ const {choices,...base}=m
+ m.choices??=[{...base,label:'主视角'}]
+ const golden=['skyline','track','onstage','frontcourt','shade','towers','arches'].includes(t.id)
+ m.choices.push({...base,id:'view-'+t.id,label:t.name,pano:t.id,station:t,eye:t.eye,night:t.model==='stars',golden})
+ t.angle='view-'+t.id
+}
+function stationView(shot){
+ const t=shot.station
+ if(!t)return shot
+ const {yaw,pitch,fov}=initial(t,innerWidth/innerHeight)
+ const direction=basis(yaw,pitch)[0]
+ return {...shot,fov,ratio:.01,target:t.eye.map((c,i)=>c+t.distance*direction[i])}
+}
+const qualities={
+ fine:{label:'高画质版',file:'./coast/detail/haicang-fine.glb',fine:true},
+ fast:{label:'快速版',file:campusURL,fine:false}
+}
+const size=b=>(b/1e6).toFixed(1)+' MB'
+for(const [key,option]of Object.entries(qualities)){
+ option.parts=Object.entries(resourceBytes).filter(([k])=>k.startsWith('detail/')===option.fine).map(([k,n])=>['./coast/'+k,n])
+ option.bytes=option.parts.reduce((sum,[,n])=>sum+n,0)
+ const el=document.querySelector('[data-quality="'+key+'"]')
+ el.querySelector('small').textContent=size(option.bytes)
+ el.addEventListener('click',()=>{
+    const target=qualityTarget+'?v='+key
+    dismissChoices()
+    if(location.hash===target){
+       if(!loading&&document.body.dataset.ready!=='1')navigate()
+       else if(!loading)$('space').focus({preventScroll:true})
+    }else if(mode==='m'&&!quality){
+       history.replaceState(null,'',target)
+       navigate()
+    }else location.hash=target
+ })
+}
+let quality,qualityTarget='',awaitingChoice=false
+function dismissChoices(){
+ awaitingChoice=false
+ if($('versions').open)$('versions').close()
+}
+function choose(path,mandatory=false){
+ qualityTarget=path.split('?')[0]
+ awaitingChoice=mandatory
+ for(const b of $all('[data-quality]')){
+   const img=b.querySelector('img')
+   if(!img.src)img.src=img.dataset.src
+   b.setAttribute('aria-pressed',String(mode==='m'&&!current?.extra&&quality===b.dataset.quality))
+ }
+ $('versions').showModal()
+}
+function modelPath(id,sub){
+ const suffix=quality&&!models[id]?.extra?'?v='+quality:''
+ return '#m/'+id+(sub?'/'+sub:'')+suffix
+}
 const mobile=()=>matchMedia('(max-width:750px)').matches
 let mode,selected,current,angle,tour,space,driver,routeId=0,waitTimer,toastTimer,dispose,refresh
 let panning=false,markers=true,spinning=false,brightness=1,loading=false
@@ -54,14 +114,45 @@ function pending(txt='正在打开…'){
  $('waiting').hidden=true
  clearTimeout(waitTimer);waitTimer=setTimeout(()=>{if(loading)$('waiting').hidden=false},750)
 }
+function clearMeter(){
+ $('waiting').removeAttribute('data-stage')
+ $('amount').textContent=$('percent').textContent=''
+ $('meter').hidden=$('switch-edition').hidden=$('exit-load').hidden=true
+ $('meter').removeAttribute('value')
+}
+function report(stage,done=0,total=0){
+ const el=$('waiting'),bar=$('meter')
+ clearTimeout(waitTimer)
+ el.hidden=false
+ el.dataset.stage=stage
+ $('exit-load').hidden=false
+ $('switch-edition').hidden=!!current?.extra
+ bar.hidden=stage==='error'
+ if(stage==='download'){
+   const pct=total?Math.min(100,Math.floor(100*done/total)):null
+   $('wait-message').textContent='正在下载'+(current.extra?'场景':qualities[quality].label)
+   $('percent').textContent=pct===null?'':pct+'%'
+   $('amount').textContent=size(done)+(total?' / '+size(total):'')
+   bar.setAttribute('aria-label','模型下载进度')
+   if(total){bar.max=total;bar.value=done}
+   else bar.removeAttribute('value')
+ }else{
+   $('percent').textContent=$('amount').textContent=''
+   $('wait-message').textContent=({start:'正在启动三维视图',decode:'正在解析模型',prepare:'正在准备材质与光影',error:'加载失败'})[stage]
+   bar.removeAttribute('value')
+   bar.setAttribute('aria-label',$('wait-message').textContent)
+ }
+}
 function ready(){
  loading=false;clearTimeout(waitTimer);$('waiting').hidden=true;$('poster').classList.add('ready')
+ clearMeter()
  $('foot').classList.remove('static')
  document.body.dataset.ready='1'
 }
 function error(e){
  console.warn(e)
  clearTimeout(waitTimer);loading=false
+ if(mode==='m')report('error')
  $('waiting').hidden=false;$('retry').hidden=false
  $('wait-message').textContent=e.message?.includes('WebGL')?'三维模型需要 WebGL，可切换全景':'画面加载失败'
  if(mode==='m'){
@@ -75,21 +166,24 @@ function error(e){
 }
 const pad=n=>String(n).padStart(2,'0')
 function route(m,id,sub){
- const path='#'+m+'/'+id+(sub?'/'+sub:'')
+ const path=m==='m'?modelPath(id,sub):'#'+m+'/'+id+(sub?'/'+sub:'')
  if(location.hash===path)driver?.reset()
  else location.hash=path
 }
 function keyForPlace(id){
- return mode==='m'?models[id]?.pano||'court':mode==='compare'?selected.pano:id
+ return mode==='m'?current?.pano||models[id]?.pano||'court':mode==='compare'?selected.pano:id
 }
 function setTabs(){
  const here=keyForPlace(selected.id)
  btnTab('p').href='#p/'+here
  const model=panoById[here]?.model||'overview'
  // A first visit opens a full model. After choosing a station, preserve its context across modes.
- btnTab('m').href='#m/'+(mode==='p'&&selected.id==='court'&&!location.hash?'overview':model)
+ btnTab('m').href=mode==='p'&&selected.id==='court'&&!location.hash?'#m/overview':modelPath(model,panoById[here]?.angle)
+ const version=mode==='m'&&quality&&!current?.extra?qualities[quality]:null
+ $('edition').hidden=!version
+ $('edition').textContent=version?.label||''
  const group=aliases[model]||(model==='overview'||model==='gardens'?'overview':'eastcourt')
- btnTab('compare').href='#compare/'+group+'/origin/city'
+ $('notes').querySelector('a[href^="#compare"]').href='#compare/'+group+'/origin/city'
  for(const t of $all('[data-tab]')){
   if(t.dataset.tab===mode)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')
  }
@@ -97,10 +191,11 @@ function setTabs(){
 }
 function makeCard(item,m,currentId){
  const el=document.createElement('a'),img=new Image(),label=document.createElement('span')
- el.href='#'+m+'/'+item.id
+ el.href=m==='m'?modelPath(item.id):'#'+m+'/'+item.id
  el.className='card'
  img.alt='';img.decoding='async';img.draggable=false
- img.src=item.thumb||(m==='m'?'./coast/models/'+item.id+'.webp':thumb(item.id))
+ const previews=quality==='fine'&&!item.extra?'fine':'models'
+ img.src=item.thumb||(m==='m'?'./coast/'+previews+'/'+item.id+'.webp':thumb(item.id))
  label.textContent=item.name
  el.append(img,label)
  if(item.id===currentId)el.setAttribute('aria-current','true')
@@ -133,9 +228,10 @@ function rail(){
  const small=document.createElement('small')
  small.textContent=pad(items.length);count.append(small)
  const list=$('slides')
- if(lastRail!==mode){
+ const railKey=mode==='m'?'m/'+quality:mode
+ if(lastRail!==railKey){
    list.replaceChildren(...items.map(t=>makeCard(t,mode,selected.id)))
-   lastRail=mode
+   lastRail=railKey
  }else{
    for(const [i,c] of Array.from(list.children).entries()){
      if(i===n)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current')
@@ -154,7 +250,7 @@ function rail(){
 }
 function index(){
  const body=$('index-body')
- const rows=mode==='m'?[['校园建筑',atlas],['独立场景',allModels.filter(m=>m.extra)]]:[['校园漫游',views]]
+ const rows=mode==='m'?[['校园建筑',atlas],['独立场景',allModels.filter(m=>m.extra)]]:Array.from(new Set(views.map(s=>s.area)),k=>[k,views.filter(s=>s.area===k)])
  body.replaceChildren()
  for(const [title,items] of rows){
   if(rows.length>1){const h=document.createElement('h3');h.textContent=title;body.append(h)}
@@ -180,7 +276,13 @@ function showPoster(item){
 async function navigate(){
  const id=++routeId
  clearTimeout(dispose);clearTimeout(refresh);clearTimeout(waitTimer)
- const parts=location.hash.slice(1).split('/').filter(Boolean)
+ const [hash,query]=location.hash.slice(1).split('?')
+ const parts=hash.split('/').filter(Boolean)
+ const choice=new URLSearchParams(query).get('v')
+ if(parts[0]==='m'&&Object.hasOwn(qualities,choice))quality=choice
+ dismissChoices()
+ clearMeter()
+ space?.cancel()
  if(parts[0]&&parts[0]!=='p'&&parts[0]!=='compare'&&parts[0]!=='m'){
     const historic=parts[0]==='campus'?'overview':parts[0]
     parts.splice(0,1,'m',models[historic]?historic:'overview')
@@ -190,13 +292,14 @@ async function navigate(){
  $('library').close();$('notes').close()
  $('toast').hidden=true
  document.body.dataset.mode=mode;document.body.dataset.ready='0';document.body.dataset.dark='false';document.body.dataset.inside='false'
+ if(mode!=='m')delete document.body.dataset.quality
  $('sphere').hidden=mode!=='p';$('space').hidden=mode!=='m';$('exhibit').hidden=mode!=='compare'
  $('pins').hidden=mode!=='p'||!markers
  $('pose').hidden=mode!=='p';$('pan').hidden=mode!=='m'
  $('waiting').hidden=true;loading=false;$('foot').classList.remove('static')
  if(mode!=='p'&&before==='p')tour?.hide()
  if(mode!=='m'&&space){space.hide();dispose=setTimeout(()=>{if(mode!=='m'&&space){space.dispose();space=null}},mobile()?600:35000)}
- driver=null;angle=null
+ driver=null;angle=null;current=null
  if(mode==='compare'){
   selected=compare(parts);setTabs()
   document.body.dataset.ready='1';return
@@ -215,27 +318,49 @@ async function navigate(){
   if(selected.choices){
    angle=selected.choices.find(v=>v.id===parts[2])||selected.choices[0]
   }
-  current=angle||selected
-  document.body.dataset.dark=String(['corridor','stars','star-night'].includes(current.id))
+  const shot=stationView(angle||selected)
+  current=shot.extra||!quality?shot:{...shot,...qualities[quality]}
+  document.body.dataset.quality=current.extra?'scene':quality||''
+  document.body.dataset.dark=String(!!current.night||['corridor','stars','star-night'].includes(current.id))
   document.body.dataset.inside=String(!!(current.extra||current.interior))
   rail();setTabs()
-  $('poster').classList.add('ready')
+  if(!quality&&!current.extra){
+    showPoster(panoById[current.pano]||views[0])
+    choose('#m/'+selected.id+(angle&&angle.id!==selected.id?'/'+angle.id:''),true)
+    return
+  }
+  if(!current.extra&&before!=='m'&&!space?.hasFile(current.file))showPoster(panoById[current.pano]||views[0])
+  else $('poster').classList.add('ready')
   pending('正在加载三维模型…')
+  if(!space?.hasFile(current.file))report('start')
   try{
     if(!space){
-      const {createModel}=await import('./space.js')
+      const {createModel}=await import('./space.js?v=1214')
       if(id!==routeId)return
       space=createModel($('space'),msg)
     }
     driver=space
     space.pan(panning)
-    await space.show(current,val=>{if(id===routeId&&val)$('wait-message').textContent='正在加载三维模型 · '+val+'%'})
+    await space.show(current,(...values)=>{if(id===routeId)report(...values)})
     if(id!==routeId)return
     space.exposure(brightness);space.spin(spinning);space.shadow($('shadow').checked)
     ready()
   }catch(e){if(id===routeId)error(e)}
  }
 }
+btnTab('m').onclick=e=>{
+ if(e.altKey||e.ctrlKey||e.shiftKey||e.metaKey)return
+ e.preventDefault()
+ if(mode==='m'&&!current?.extra)choose(modelPath(selected.id,angle?.id!==selected.id?angle?.id:null))
+ else choose(btnTab('m').hash)
+}
+$('versions').addEventListener('close',()=>{
+ if(!awaitingChoice)return
+ awaitingChoice=false
+ if(mode==='m'&&!quality)location.hash=btnTab('p').hash
+})
+$('switch-edition').onclick=()=>choose(modelPath(selected.id,angle?.id!==selected.id?angle?.id:null))
+$('exit-load').onclick=()=>{space?.cancel();location.hash=btnTab('p').hash}
 $('angle').onchange=e=>route('m',selected.id,e.target.value===selected.id?null:e.target.value)
 $('index').onclick=index
 $('slides').addEventListener('wheel',e=>{
@@ -268,13 +393,13 @@ function full(){
 }
 document.addEventListener('fullscreenchange',full)
 $('about').onclick=()=>{
- const instructions={m:'拖动旋转，滚轮或双指缩放。右键或双指拖动可平移。点击下方缩略图切换机位。',p:'拖动画面环视，滚轮或双指缩放。点画面上的圆点，或者用下方缩略图前往下一处。',compare:'拖动分界线对比两个版本。在画面下方切换版本和地点。各版采用相同机位、焦距与日光。'}
+ const instructions={m:'拖动旋转，滚轮或双指缩放。右键或双指拖动可平移。点顶部「三维模型」切换画质。',p:'拖动画面环视，滚轮或双指缩放。点画面上的圆点，或者用下方缩略图前往下一处。',compare:'拖动分界线对比两个版本。在画面下方切换版本和地点。各版采用相同机位、焦距与日光。'}
  $('use').textContent=instructions[mode]
  $('snapshot').hidden=$('light-controls').hidden=mode==='compare'
  $('shade-toggle').hidden=mode!=='m'||current?.extra
  const dl=$('download')
  dl.href=mode==='m'?current.file:campusURL
- dl.lastChild.textContent=mode==='m'&&current.extra?'下载场景':'下载模型'
+ dl.lastChild.textContent=mode==='m'&&current.extra?'下载场景':mode==='m'&&current.fine?'下载建筑模型':'下载轻量模型'
  $('notes').showModal()
 }
 for(const dlg of $all('dialog')){
@@ -298,7 +423,7 @@ $('snapshot').onclick=()=>{
  }catch{msg('当前画面暂时无法保存')}
 }
 document.addEventListener('keydown',e=>{
- if($('library').open||$('notes').open||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return
+ if(document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT/.test(e.target.tagName))return
  const keys={'ArrowLeft':[-1,0],'ArrowRight':[1,0],'ArrowUp':[0,1],'ArrowDown':[0,-1]}
  if(e.key==='Escape'&&document.body.classList.contains('focus-mode')){document.body.classList.remove('focus-mode');full()}
  if(e.key in keys){

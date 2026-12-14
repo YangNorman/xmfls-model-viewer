@@ -1,4 +1,4 @@
-import {basis,initial,panoById} from './catalog.js'
+import {basis,initial,panoById} from './catalog.js?v=1214'
 const rad=Math.PI/180, clamp=(t,a,b)=>Math.min(b,Math.max(a,t))
 function image(src) {
   return new Promise((ok,no)=>{
@@ -87,7 +87,7 @@ export function createTour(canvas,pins,onReady,onFail){
    if(spinning&&!touches.size&&t-lastMove>250){
      if(last)pose.yaw+=Math.min(50,t-last)*.003
      last=t;request()
-   }else last=0
+   }else{last=0;if(spinning&&!touches.size)request()}
    const w=canvas.width,h=canvas.height,ratio=w/h
    const [f,r,u]=basis(pose.yaw,pose.pitch),q=Math.tan(pose.fov*rad/2)
    renderer.paint(w,h,f,r.map(x=>x*q*ratio),u.map(x=>x*q),gain)
@@ -122,6 +122,7 @@ export function createTour(canvas,pins,onReady,onFail){
  async function show(t){
    const token=++serial
    shot=t;running=false;touches.clear();origin=null
+   delete canvas.dataset.resolution
    pose=initial(t,canvas.clientWidth/canvas.clientHeight)
    setLinks(t);resize()
    const economize=navigator.connection?.saveData||renderer.limit<8192||navigator.deviceMemory<4||matchMedia('(max-width:750px)').matches
@@ -133,7 +134,7 @@ export function createTour(canvas,pins,onReady,onFail){
      try{
        const img=await image('./coast/'+tier+'/'+t.id+'.webp')
        if(token!==serial)return
-       renderer.show(img);running=true;paint()
+       renderer.show(img);canvas.dataset.resolution=String(img.naturalWidth);running=true;paint()
        if(!loaded){loaded=true;onReady(t)}
      }catch(e){
        if(token!==serial)return

@@ -4,6 +4,8 @@ Map data © OpenStreetMap contributors, ODbL 1.0. https://www.openstreetmap.org/
 
 Environment and selected material assets: Poly Haven, CC0. https://polyhaven.com/
 
+The detail edition uses Kloofendal and Rosendal Park skies, Japanese Camphor Bark, Leafy Grass, Granite Tile, Running Track and renders of the campus tree and shrub specimens. See https://polyhaven.com/license.
+
 The Starry Night, Vincent van Gogh, public domain. https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg
 
 Draco decoder (optional classroom and garden studies), Apache 2.0. See ../vendor/draco/LICENSE.txt.
