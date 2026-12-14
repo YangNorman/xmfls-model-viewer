@@ -12,12 +12,14 @@
 
 ### 三维模型
 
-点击「三维模型」可选择画质。再次点击可保留当前镜头切换版本。下载期间显示已接收的资源大小、总大小和百分比，随后显示解析模型和准备光影的状态。下载时可切换版本或返回全景。
+点击「三维模型」可选择画质。再次点击可保留当前镜头切换版本。下载期间显示已接收的资源大小、总大小和百分比，随后显示解析模型和准备光影的状态。下载时可切换版本或返回全景。支持浏览器原生解压时，网页分包接收并校验数据，单个包不超过 2 MiB。
 
-- [高画质版](https://yangnorman.github.io/xmfls-model-viewer/#m/overview?v=fine)约 46.1 MB，包含更精细的建筑与教室、树木、地面材质、周边街区和远山。下载按钮单独提供[校园建筑](coast/detail/haicang-fine.glb)，浏览器另行组合植被、环境和材质。
-- [快速版](https://yangnorman.github.io/xmfls-model-viewer/#m/overview?v=fast)沿用原有[轻量校园](coast/haicang.glb)，约 15.4 MB。两版共用独立的影片教室、公开课室和庭园小景。
+- [高画质版](https://yangnorman.github.io/xmfls-model-viewer/#m/overview?v=fine)下载约 28.6 MB，包含更精细的建筑与教室、树木、地面材质、周边街区和远山。下载按钮单独提供[校园建筑](coast/detail/haicang-fine.glb)，浏览器另行组合植被、环境和材质。
+- [快速版](https://yangnorman.github.io/xmfls-model-viewer/#m/overview?v=fast)沿用原有[轻量校园](coast/haicang.glb)，下载约 9.5 MB。两版共用独立的影片教室、公开课室和庭园小景。
 
 三维版支持旋转、平移和缩放。旧地点链接、`studio/` 和 `study/` 入口继续可用。教室位于行政楼对面的教学楼，具体楼层和陈设按影片取景设定。竹园和雕塑的确切位置未核实。
+
+不支持原生解压的浏览器会直接加载原始资源。此时高画质版约 46.1 MB，快速版约 15.4 MB，选择窗口按浏览器实际使用的传输方式显示大小。
 
 ### 版本对照
 

@@ -1,5 +1,5 @@
 import {views,panoById,atlas,campusURL,xyz,basis,initial} from './catalog.js?v=1214'
-import {resourceBytes} from './resources.js?v=1214'
+import {resourceBytes,bundles} from './resources.js?v=1214b'
 import {draw} from './icons.js'
 import {createTour} from './sphere.js?v=1214'
 import {compare,slide,resizePair} from './compare.js?v=1214'
@@ -66,7 +66,8 @@ const qualities={
 const size=b=>(b/1e6).toFixed(1)+' MB'
 for(const [key,option]of Object.entries(qualities)){
  option.parts=Object.entries(resourceBytes).filter(([k])=>k.startsWith('detail/')===option.fine).map(([k,n])=>['./coast/'+k,n])
- option.bytes=option.parts.reduce((sum,[,n])=>sum+n,0)
+ if(typeof DecompressionStream==='function')option.chunks=bundles[key].map(([k,n,hash])=>['./coast/'+k,n,hash])
+ option.bytes=(option.chunks||option.parts).reduce((sum,[,n])=>sum+n,0)
  const el=document.querySelector('[data-quality="'+key+'"]')
  el.querySelector('small').textContent=size(option.bytes)
  el.addEventListener('click',()=>{
@@ -89,7 +90,7 @@ function dismissChoices(){
 function choose(path,mandatory=false){
  qualityTarget=path.split('?')[0]
  awaitingChoice=mandatory
- for(const b of $all('[data-quality]')){
+ for(const b of $all('#versions [data-quality]')){
    const img=b.querySelector('img')
    if(!img.src)img.src=img.dataset.src
    b.setAttribute('aria-pressed',String(mode==='m'&&!current?.extra&&quality===b.dataset.quality))
@@ -335,7 +336,7 @@ async function navigate(){
   if(!space?.hasFile(current.file))report('start')
   try{
     if(!space){
-      const {createModel}=await import('./space.js?v=1214')
+      const {createModel}=await import('./space.js?v=1214b')
       if(id!==routeId)return
       space=createModel($('space'),msg)
     }
