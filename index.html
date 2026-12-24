@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>厦外海沧 · 校园漫游</title>
-<meta name="description" content="从厦门外国语学校海沧校区的教学广场出发，漫游教室、长廊和田径场。也可以选择高画质或快速版三维校园。非官方数字重建。">
+<meta name="description" content="厦门外国语学校海沧校区的全景漫游、三维模型与影片。">
 <meta name="theme-color" content="#172722">
 <meta property="og:title" content="厦外海沧 · 校园漫游">
-<meta property="og:description" content="晴日的球场，暮色里的星灯。走进三维重建的厦门外国语学校海沧校区。">
+<meta property="og:description" content="厦门外国语学校海沧校区的全景漫游、三维模型与影片。">
 <meta property="og:image" content="https://yangnorman.github.io/xmfls-model-viewer/coast/share.jpg">
 <link rel="icon" href="./coast/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./coast/screen.css?v=1214">
-<script type="module" src="./coast/atlas.js?v=1214b"></script>
+<link rel="stylesheet" href="./coast/screen.css?v=1226">
+<script type="module" src="./coast/atlas.js?v=1226"></script>
 </head>
 <body data-mode="p">
 <main id="app" aria-label="海沧校区">
@@ -40,6 +40,7 @@
     <nav id="mode" aria-label="浏览方式">
       <a href="#p/court" data-tab="p" aria-current="page">全景漫游</a>
       <a href="#m/overview" data-tab="m" aria-haspopup="dialog">三维模型<span id="edition" hidden></span><i data-icon="down"></i></a>
+      <a href="./film/">影片</a>
     </nav>
     <div class="menu-tools">
       <button id="index" data-icon="grid" aria-label="地点目录" aria-haspopup="dialog" title="地点目录"></button>
@@ -99,12 +100,10 @@
       <button type="button" class="version" data-quality="fine">
         <img alt="" width="600" height="360" loading="lazy" data-src="./coast/fine.webp">
         <span><b>高画质版</b><small></small></span>
-        <em>建筑细节与周边街区</em>
       </button>
       <button type="button" class="version" data-quality="fast">
         <img alt="" width="600" height="360" loading="lazy" data-src="./coast/fast.webp">
         <span><b>快速版</b><small></small></span>
-        <em>适合手机或慢速网络</em>
       </button>
     </div>
   </dialog>
@@ -126,17 +125,11 @@
         <label>自动旋转<input type="checkbox" id="spin"></label>
         <label id="shade-toggle">建筑投影<input type="checkbox" id="shadow" checked></label>
       </div>
-      <p>这是个人制作的校园数字模型。全景由 Blender 渲染。两版三维校园可在同一视角切换，独立场景共用。教室位置为取景设定，部分建筑尺寸和周边街区为估计。</p>
-      <p><a href="#compare/eastcourt/origin/city">查看六版同机位对照</a></p>
-      <details>
-        <summary>资料与署名</summary>
-        <p>参考校园实拍、厦外学生短片<a href="https://www.bilibili.com/video/BV1ux411H7nS/" target="_blank" rel="noopener">《老师都去开会了》</a>和<a href="https://www.bilibili.com/video/BV17z42117Te/" target="_blank" rel="noopener">校歌影像</a>。竹园和雕塑仅按局部建模。校名与标识归原权利人所有。</p>
-        <p>地图 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a>，<a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>。部分天空与材质来自 <a href="https://polyhaven.com/" target="_blank" rel="noopener">Poly Haven</a>。<a href="./coast/credits.txt" target="_blank">渲染组件与许可</a></p>
-      </details>
+      <p class="credit">个人作品，非学校官方 · 地图 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a> · <a href="./coast/credits.txt" target="_blank">许可</a></p>
     </div>
   </dialog>
   <div id="toast" hidden role="status"></div>
-  <noscript><a href="./coast/history/XMFLS-six-editions.jpg">查看六版同机位对比图</a></noscript>
+  <noscript>请启用 JavaScript 后查看。</noscript>
 </main>
 </body>
 </html>

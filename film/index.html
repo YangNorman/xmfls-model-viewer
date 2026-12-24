@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>回去看看 · 厦外海沧</title>
+<meta name="description" content="生日快乐，厦外。厦门外国语学校海沧校区短片。">
+<meta name="theme-color" content="#101c22">
+<meta property="og:type" content="video.other">
+<meta property="og:title" content="回去看看 · 厦外海沧">
+<meta property="og:description" content="生日快乐，厦外。">
+<meta property="og:image" content="https://yangnorman.github.io/xmfls-model-viewer/film/share.jpg">
+<link rel="icon" href="../coast/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./film.css?v=1226b">
+</head>
+<body>
+<header>
+  <a href="../#p/court" class="brand" aria-label="厦门外国语学校海沧校区，返回全景漫游">
+    <img alt="" src="../coast/mark.svg"><span>厦门外国语学校</span><small>海沧校区</small>
+  </a>
+  <nav aria-label="浏览方式">
+    <a href="../#p/court">全景漫游</a>
+    <a href="../#m/overview">三维模型</a>
+    <a href="./" aria-current="page">影片</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="play" aria-label="影片">
+    <div class="screen">
+      <video id="film" playsinline preload="none" poster="./poster.webp" src="./xmfls-haicang-1226.mp4"></video>
+      <button id="start" aria-label="播放影片，时长一分十三秒"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z"/></svg></button>
+      <div class="title"><h1>回去看看</h1></div>
+    </div>
+  </section>
+
+  <section class="birthday">
+    <div class="words">
+      <h2>生日快乐，厦外。</h2>
+      <p>12 月 26 日，四十五岁</p>
+    </div>
+    <div class="years">
+      <img src="./stills/1981.webp" width="1280" height="720" loading="lazy" alt="夜空中的灯光排成 1981，下方是亮着灯的校园">
+      <img src="./stills/2026.webp" width="1280" height="720" loading="lazy" alt="同一片灯光排成 2026">
+    </div>
+  </section>
+
+  <section class="making">
+    <div class="pair" id="pair">
+      <img src="./stills/real.webp" width="1920" height="1080" loading="lazy" alt="日出时的海沧校区与周边街区，完整材质">
+      <img class="clay" src="./stills/clay.webp" width="1920" height="1080" loading="lazy" alt="同一画面的白色素模">
+      <i aria-hidden="true"><b><svg viewBox="0 0 24 24"><path d="m8 8-4 4 4 4m8 0 4-4-4-4"/></svg></b></i>
+      <input id="ratio" type="range" min="0" max="100" step=".1" value="50" aria-label="拖动分界线，对照素模与成片">
+    </div>
+  </section>
+
+  <section class="places" aria-label="影片中的地点">
+    <ol id="places"></ol>
+  </section>
+</main>
+
+<footer>
+  <p>个人作品，非学校官方 · 地图 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 贡献者</a></p>
+</footer>
+<script src="./film.js?v=1226b"></script>
+</body>
+</html>

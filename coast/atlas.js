@@ -1,14 +1,13 @@
-import {views,panoById,atlas,campusURL,xyz,basis,initial} from './catalog.js?v=1214'
+import {views,moved,panoById,atlas,campusURL,xyz,basis,initial} from './catalog.js?v=1226'
 import {resourceBytes,bundles} from './resources.js?v=1214b'
 import {draw} from './icons.js'
-import {createTour} from './sphere.js?v=1214'
-import {compare,slide,resizePair} from './compare.js?v=1214'
+import {createTour} from './sphere.js?v=1226'
+import {compare,slide,resizePair} from './compare.js?v=1226'
 import {viewOptions} from '../places.js'
 const $=id=>document.getElementById(id)
 const $all=sel=>Array.from(document.querySelectorAll(sel))
 const thumb=id=>'./coast/thumbs/'+id+'.webp'
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
-const aliases={courtyard:'eastcourt',gate:'inside',pool:'motto',gym:'gymwide',stand:'oval',sports:'oval'}
 const allModels=[...atlas]
 for(const [id,name] of [['film','影片教室'],['room','公开课室'],['garden','庭园小景']]){
  const selections=viewOptions[id].map(x=>({...x,name,extra:true,eye:xyz(x.eye),target:xyz(x.target),interior:id!=='garden'}))
@@ -45,10 +44,10 @@ const models=Object.fromEntries(allModels.map(m=>[m.id,m]))
 // The film set camera origins were registered to the teaching wing during export.
 for(const t of views){
  const m=models[t.model]
- if(!m||['court','gate','star','class','corridor'].includes(t.id))continue
+ if(!m||['court','gate','star','class'].includes(t.id))continue
  const {choices,...base}=m
  m.choices??=[{...base,label:'主视角'}]
- const golden=['skyline','track','onstage','frontcourt','shade','towers','arches'].includes(t.id)
+ const golden=t.id==='track'
  m.choices.push({...base,id:'view-'+t.id,label:t.name,pano:t.id,station:t,eye:t.eye,night:t.model==='stars',golden})
  t.angle='view-'+t.id
 }
@@ -183,8 +182,6 @@ function setTabs(){
  const version=mode==='m'&&quality&&!current?.extra?qualities[quality]:null
  $('edition').hidden=!version
  $('edition').textContent=version?.label||''
- const group=aliases[model]||(model==='overview'||model==='gardens'?'overview':'eastcourt')
- $('notes').querySelector('a[href^="#compare"]').href='#compare/'+group+'/origin/city'
  for(const t of $all('[data-tab]')){
   if(t.dataset.tab===mode)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')
  }
@@ -306,7 +303,7 @@ async function navigate(){
   document.body.dataset.ready='1';return
  }
  if(mode==='p'){
-  selected=panoById[parts[1]]||views[0]
+  selected=panoById[parts[1]]||panoById[moved[parts[1]]]||views[0]
   rail();setTabs();showPoster(selected);pending('正在打开全景…')
   try{
    if(!tour)tour=createTour($('sphere'),$('pins'),s=>{if(mode==='p'&&selected===s)ready()},error)
@@ -394,7 +391,7 @@ function full(){
 }
 document.addEventListener('fullscreenchange',full)
 $('about').onclick=()=>{
- const instructions={m:'拖动旋转，滚轮或双指缩放。右键或双指拖动可平移。点顶部「三维模型」切换画质。',p:'拖动画面环视，滚轮或双指缩放。点画面上的圆点，或者用下方缩略图前往下一处。',compare:'拖动分界线对比两个版本。在画面下方切换版本和地点。各版采用相同机位、焦距与日光。'}
+ const instructions={m:'拖动旋转，滚轮或双指缩放，右键或双指拖动平移。',p:'拖动环视，滚轮或双指缩放，点圆点前往下一处。',compare:'拖动分界线对照两个版本。'}
  $('use').textContent=instructions[mode]
  $('snapshot').hidden=$('light-controls').hidden=mode==='compare'
  $('shade-toggle').hidden=mode!=='m'||current?.extra

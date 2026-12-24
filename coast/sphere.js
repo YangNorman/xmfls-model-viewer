@@ -1,4 +1,4 @@
-import {basis,initial,panoById} from './catalog.js?v=1214'
+import {basis,initial,panoById} from './catalog.js?v=1226'
 const rad=Math.PI/180, clamp=(t,a,b)=>Math.min(b,Math.max(a,t))
 function image(src) {
   return new Promise((ok,no)=>{
